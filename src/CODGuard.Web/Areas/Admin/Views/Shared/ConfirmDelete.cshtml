@@ -1,0 +1,30 @@
+@model ConfirmDeleteViewModel
+@{
+    ViewData["Title"] = Model.Heading;
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+        <h1 class="h3 mb-3">@Model.Heading</h1>
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <p class="mb-3">Are you sure you want to delete <strong>@Model.ItemName</strong>?</p>
+
+                @if (Model.BlockedReason is not null)
+                {
+                    <div class="alert alert-warning mb-3" role="alert">@Model.BlockedReason</div>
+                }
+                @if (Model.Note is not null)
+                {
+                    <div class="alert alert-info mb-3" role="alert">@Model.Note</div>
+                }
+
+                <form asp-action="@Model.PostAction" asp-route-id="@Model.Id" method="post"
+                      class="d-flex flex-column flex-sm-row gap-2">
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                    <a asp-action="@Model.CancelAction" class="btn btn-outline-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

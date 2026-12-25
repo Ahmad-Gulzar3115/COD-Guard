@@ -1,0 +1,30 @@
+@model (CODGuard.Web.ViewModels.Customer.PendingDisputeViewModel Dispute, int? ReturnOrderId)
+@{
+    var d = Model.Dispute;
+}
+<div class="card border-danger shadow-sm mb-3">
+    <div class="card-body">
+        <h2 class="h6 mb-1">Did you refuse order @d.OrderNo?</h2>
+        <p class="small mb-2">
+            Our rider reported on @d.RefusedAtLocal.ToString("dd MMM, h:mm tt") that you did not accept the parcel.
+            @if (!string.IsNullOrEmpty(d.RiderReason))
+            {
+                <span class="text-muted">Rider's note: "@d.RiderReason"</span>
+            }
+        </p>
+        <form asp-area="Customer" asp-controller="Dashboard" asp-action="AnswerDispute" method="post" class="m-0">
+            <input type="hidden" name="DisputeId" value="@d.DisputeId" />
+            @if (Model.ReturnOrderId is not null)
+            {
+                <input type="hidden" name="ReturnOrderId" value="@Model.ReturnOrderId" />
+            }
+            <label for="comment-@d.DisputeId" class="form-label small mb-1">Anything to add? (optional)</label>
+            <textarea id="comment-@d.DisputeId" name="Comment" class="form-control form-control-sm mb-2" rows="2" maxlength="500"></textarea>
+            <div class="d-flex flex-column flex-sm-row gap-2">
+                <button type="submit" name="Answer" value="refused" class="btn btn-outline-secondary">Yes, I refused</button>
+                <button type="submit" name="Answer" value="notcame" class="btn btn-danger">No, the rider never came</button>
+            </div>
+        </form>
+        <div class="small text-muted mt-2">Please answer by @d.ExpiresAtLocal.ToString("dd MMM, h:mm tt").</div>
+    </div>
+</div>

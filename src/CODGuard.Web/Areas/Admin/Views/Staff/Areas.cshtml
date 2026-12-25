@@ -1,0 +1,53 @@
+@model RiderAreasViewModel
+@{
+    ViewData["Title"] = $"Areas for {Model.RiderName}";
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h1 class="h3 mb-0">Areas covered by @Model.RiderName</h1>
+    <a asp-action="Index" class="btn btn-outline-secondary">Back to staff</a>
+</div>
+
+<div class="row g-3">
+    <div class="col-12 col-lg-5 order-lg-2">
+        <div class="card shadow-sm">
+            <div class="card-header fw-semibold">Add an area</div>
+            <div class="card-body">
+                <form asp-action="AddArea" method="post">
+                    <input type="hidden" asp-for="RiderId" />
+                    <div class="mb-3">
+                        <label asp-for="AreaId" class="form-label"></label>
+                        <select asp-for="AreaId" asp-items="Model.AreaOptions" class="form-select">
+                            <option value="">Choose an area…</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Add area</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-7 order-lg-1">
+        <div class="card shadow-sm">
+            <div class="card-header fw-semibold">Current areas (@Model.Areas.Count)</div>
+            @if (Model.Areas.Count == 0)
+            {
+                <div class="card-body text-muted">This rider covers no areas yet, so no orders can be assigned to them.</div>
+            }
+            else
+            {
+                <ul class="list-group list-group-flush">
+                    @foreach (var a in Model.Areas)
+                    {
+                        <li class="list-group-item d-flex align-items-center justify-content-between gap-2">
+                            <span>@a.AreaName <span class="text-muted small">(@a.CityName)</span></span>
+                            <form asp-action="RemoveArea" asp-route-riderId="@Model.RiderId" asp-route-areaId="@a.AreaId" method="post">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                            </form>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+</div>

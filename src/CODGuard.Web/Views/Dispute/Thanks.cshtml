@@ -1,0 +1,22 @@
+@{
+    ViewData["Title"] = "Thank you";
+    var denied = ViewData["Denied"] is true;
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4">Thank you, your answer is recorded.</h1>
+                @if (denied)
+                {
+                    <p class="mb-0">We are sorry. The shop will check with the rider and contact you about your parcel.</p>
+                }
+                else
+                {
+                    <p class="mb-0">Thank you for letting us know.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>

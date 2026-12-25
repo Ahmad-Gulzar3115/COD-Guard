@@ -1,0 +1,141 @@
+@model VerificationDetailsViewModel
+@{
+    var o = Model.Order;
+    ViewData["Title"] = $"Verify {o.OrderNo}";
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-0">Verify @o.OrderNo</h1>
+        <div class="text-muted small">@o.Source &middot; @o.CreatedAtLocal.ToString("dd MMM yyyy, h:mm tt") (PKT)</div>
+    </div>
+    <span class="badge text-bg-secondary fs-6">@o.Status</span>
+</div>
+
+<div class="row g-3">
+    <div class="col-12 col-lg-5">
+        <div class="card shadow-sm mb-3">
+            <div class="card-header fw-semibold">Customer</div>
+            <div class="card-body">
+                <div class="fw-semibold">@o.CustomerName</div>
+                <div class="fs-5 mb-2">@o.CustomerPhone</div>
+                <div>@o.Address</div>
+                <div class="text-muted small mb-3">Landmark: @o.Landmark</div>
+                <div class="d-flex flex-column flex-sm-row gap-2">
+                    <a href="@Model.TelLink" class="btn btn-outline-primary">Call</a>
+                    @if (Model.WhatsAppLink is not null)
+                    {
+                        <a href="@Model.WhatsAppLink" target="_blank" rel="noopener noreferrer" class="btn btn-success">Open WhatsApp</a>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-3">
+            <div class="card-header fw-semibold">Risk</div>
+            <div class="card-body">
+                <partial name="_RiskBadge" model="@(o.RiskBadge with { Large = true })" />
+                @if (o.RiskReasons.Count > 0)
+                {
+                    <ul class="mt-3 mb-0 small">
+                        @foreach (var reason in o.RiskReasons)
+                        {
+                            <li>@reason</li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-7">
+        <div class="card shadow-sm mb-3">
+            <div class="card-header fw-semibold d-flex justify-content-between align-items-center">
+                <span>Confirmation message</span>
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="copyMessage">Copy</button>
+            </div>
+            <div class="card-body">
+                <textarea id="messageText" class="form-control" rows="6" readonly aria-label="Confirmation message">@Model.MessageText</textarea>
+                <div class="form-text">Nothing is sent automatically. Open WhatsApp or copy the text and send it yourself.</div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-3">
+            <div class="card-header fw-semibold">Items</div>
+            <ul class="list-group list-group-flush">
+                @foreach (var line in o.Items)
+                {
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>@line.ProductName &times; @line.Quantity</span>
+                        <span class="text-nowrap">Rs @line.LineTotal.ToString("N0")</span>
+                    </li>
+                }
+                <li class="list-group-item d-flex justify-content-between fw-semibold">
+                    <span>Cash to collect (incl. delivery)</span>
+                    <span class="text-nowrap">Rs @o.CashToCollect.ToString("N0")</span>
+                </li>
+            </ul>
+        </div>
+
+        <div class="card shadow-sm mb-3">
+            <div class="card-header fw-semibold">Log this call (@Model.Attempts.Count of @Model.MaxAttempts used)</div>
+            <div class="card-body">
+                @if (Model.CanLog)
+                {
+                    <form asp-action="LogAttempt" asp-route-id="@o.Id" method="post">
+                        <input type="hidden" asp-for="Form.RowVersion" />
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" asp-for="Form.Outcome" value="@VerificationOutcome.Confirmed" id="outConfirmed" required />
+                                <label class="form-check-label" for="outConfirmed">Confirmed: customer wants the order (stock is reserved)</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" asp-for="Form.Outcome" value="@VerificationOutcome.Unreachable" id="outUnreachable" />
+                                <label class="form-check-label" for="outUnreachable">
+                                    Unreachable: no answer or phone off
+                                    @if (Model.IsLastAttempt)
+                                    {
+                                        <span class="text-danger fw-semibold">(last attempt: the order will be cancelled)</span>
+                                    }
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" asp-for="Form.Outcome" value="@VerificationOutcome.Cancelled" id="outCancelled" />
+                                <label class="form-check-label" for="outCancelled">Cancelled: customer does not want it</label>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Form.Notes" class="form-label">Notes <span class="text-muted small">(required when cancelled)</span></label>
+                            <textarea asp-for="Form.Notes" class="form-control" rows="2" maxlength="500"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Save attempt</button>
+                    </form>
+                }
+                else
+                {
+                    <p class="text-muted mb-0">No more calls are needed for this order (@o.Status).</p>
+                }
+            </div>
+        </div>
+
+        <partial name="_VerificationHistory" model="Model.Attempts" />
+    </div>
+</div>
+
+<a asp-action="Index" class="btn btn-outline-secondary">Back to my verifications</a>
+
+@section Scripts {
+    <script>
+        document.getElementById('copyMessage')?.addEventListener('click', async function () {
+            const text = document.getElementById('messageText');
+            try {
+                await navigator.clipboard.writeText(text.value);
+            } catch {
+                text.select();
+                document.execCommand('copy');
+            }
+            this.textContent = 'Copied';
+            setTimeout(() => this.textContent = 'Copy', 1500);
+        });
+    </script>
+}

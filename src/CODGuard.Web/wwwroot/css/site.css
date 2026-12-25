@@ -1,0 +1,748 @@
+/* CODGuard "Aurora" theme, on top of Bootstrap 5.3.
+   Every colour is a variable set once for light and once for dark (html[data-bs-theme]),
+   so a component rule below never needs to know which mode is on.
+   Status colours are reserved: green = good, amber = watch, red = problem. The brand is blue to cyan. */
+
+@font-face {
+  font-family: "Inter";
+  src: url("../lib/fonts/inter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Sora";
+  src: url("../lib/fonts/sora.woff2") format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+}
+
+/* ---------- 1. Colours ---------- */
+
+:root,
+[data-bs-theme="light"] {
+  --cg-bg: #eef3fb;
+  --cg-glow-1: rgba(96, 165, 250, .38);
+  --cg-glow-2: rgba(34, 211, 238, .30);
+  --cg-glow-3: rgba(129, 140, 248, .22);
+  --cg-panel: rgba(255, 255, 255, .72);
+  --cg-panel-solid: #ffffff;
+  --cg-panel-line: rgba(255, 255, 255, .95);
+  --cg-shadow: 0 1px 2px rgba(19, 32, 58, .06), 0 10px 30px -12px rgba(19, 32, 58, .20);
+  --cg-line: rgba(19, 32, 58, .13);
+  --cg-hover: rgba(37, 99, 235, .06);
+  --cg-field: rgba(255, 255, 255, .92);
+  --cg-field-line: #8492ac;
+  --cg-g1: #2563eb;
+  --cg-g2: #0e7490;
+  --cg-on-brand: #ffffff;
+  --cg-accent: #1d4ed8;
+  --cg-info: #0e7490;
+  --cg-good: #166534;
+  --cg-watch: #854d0e;
+  --cg-bad: #be123c;
+  --cg-neutral: #475569;
+  --cg-chart-good: #15803d;
+  --cg-chart-watch: #d97706;
+  --cg-chart-bad: #e11d48;
+  --cg-chart-main: #2563eb;
+  --cg-tint: 11%;
+
+  --bs-body-bg: var(--cg-bg);
+  --bs-body-color: #13203a;
+  --bs-body-color-rgb: 19, 32, 58;
+  --bs-secondary-color: #4a5875;
+  --bs-emphasis-color: #0b1530;
+  --bs-border-color: var(--cg-line);
+  --bs-link-color-rgb: 29, 78, 216;
+  --bs-link-hover-color-rgb: 14, 116, 144;
+  --bs-primary-rgb: 29, 78, 216;
+  --bs-info-rgb: 14, 116, 144;
+  --bs-success-rgb: 22, 101, 52;
+  --bs-warning-rgb: 133, 77, 14;
+  --bs-danger-rgb: 190, 18, 60;
+  --bs-secondary-rgb: 71, 85, 105;
+  --bs-warning-text-emphasis: #854d0e;
+}
+
+[data-bs-theme="dark"] {
+  --cg-bg: #070d1c;
+  --cg-glow-1: rgba(37, 99, 235, .42);
+  --cg-glow-2: rgba(8, 145, 178, .34);
+  --cg-glow-3: rgba(109, 40, 217, .26);
+  --cg-panel: rgba(148, 178, 235, .09);
+  --cg-panel-solid: #121b30;
+  --cg-panel-line: rgba(190, 212, 255, .17);
+  --cg-shadow: 0 14px 40px -18px rgba(0, 0, 0, .75);
+  --cg-line: rgba(190, 212, 255, .16);
+  --cg-hover: rgba(110, 168, 255, .09);
+  --cg-field: rgba(4, 9, 22, .55);
+  --cg-field-line: #6b7c9e;
+  --cg-g1: #6ea8ff;
+  --cg-g2: #22d3ee;
+  --cg-on-brand: #06121f;
+  --cg-accent: #8cbaff;
+  --cg-info: #67e8f9;
+  --cg-good: #4ade80;
+  --cg-watch: #fbbf24;
+  --cg-bad: #fb8296;
+  --cg-neutral: #b4c2db;
+  --cg-chart-good: #4ade80;
+  --cg-chart-watch: #fbbf24;
+  --cg-chart-bad: #fb7185;
+  --cg-chart-main: #6ea8ff;
+  --cg-tint: 15%;
+
+  --bs-body-bg: var(--cg-bg);
+  --bs-body-color: #eaf1ff;
+  --bs-body-color-rgb: 234, 241, 255;
+  --bs-secondary-color: #a9b8d3;
+  --bs-emphasis-color: #ffffff;
+  --bs-border-color: var(--cg-line);
+  --bs-link-color-rgb: 140, 186, 255;
+  --bs-link-hover-color-rgb: 103, 232, 249;
+  --bs-primary-rgb: 140, 186, 255;
+  --bs-info-rgb: 103, 232, 249;
+  --bs-success-rgb: 74, 222, 128;
+  --bs-warning-rgb: 251, 191, 36;
+  --bs-danger-rgb: 251, 130, 150;
+  --bs-secondary-rgb: 180, 194, 219;
+  --bs-warning-text-emphasis: #fbbf24;
+}
+
+:root {
+  --cg-font-head: "Sora", "Segoe UI", system-ui, sans-serif;
+  --bs-body-font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+  --cg-radius: 16px;
+  --cg-radius-sm: 10px;
+}
+
+/* ---------- 2. Page ---------- */
+
+html {
+  font-size: 15px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.55;
+}
+
+/* The aurora: fixed behind everything, so the glass has something to blur while the page scrolls. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(48rem 34rem at 4% -6%, var(--cg-glow-1), transparent 70%),
+    radial-gradient(44rem 34rem at 102% 22%, var(--cg-glow-2), transparent 70%),
+    radial-gradient(52rem 34rem at 42% 112%, var(--cg-glow-3), transparent 70%),
+    var(--cg-bg);
+}
+
+.cg-page {
+  flex: 1 0 auto;
+}
+
+.cg-footer {
+  padding: 1.25rem 0;
+  font-size: .85rem;
+  color: var(--bs-secondary-color);
+}
+
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6,
+.display-5, .navbar-brand, .card-header {
+  font-family: var(--cg-font-head);
+}
+
+h2, .h6 {
+  font-weight: 600;
+}
+
+h1, .h3 {
+  font-weight: 600;
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+
+/* Numbers line up in columns. */
+.table, .cg-stat-value, .fs-4, .fs-5 {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--cg-info);
+  outline-offset: 2px;
+}
+
+/* ---------- 3. Glass boxes ---------- */
+
+.card,
+.cg-nav {
+  background: var(--cg-panel);
+  border: 1px solid var(--cg-panel-line);
+  box-shadow: var(--cg-shadow) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+}
+
+.card {
+  --bs-card-bg: var(--cg-panel);
+  --bs-card-cap-bg: transparent;
+  --bs-card-border-color: var(--cg-panel-line);
+  --bs-card-border-radius: var(--cg-radius);
+  --bs-card-inner-border-radius: calc(var(--cg-radius) - 1px);
+  --bs-card-cap-padding-y: .85rem;
+  --bs-card-cap-padding-x: 1.15rem;
+  --bs-card-spacer-x: 1.15rem;
+  --bs-card-spacer-y: 1.1rem;
+}
+
+.card-header {
+  font-size: .98rem;
+  border-bottom-color: var(--cg-line);
+}
+
+.card-footer {
+  border-top-color: var(--cg-line);
+}
+
+/* Clips table corners to the rounded box without clipping anything else. */
+.card > .table-responsive,
+.card > .list-group {
+  border-radius: var(--cg-radius);
+}
+
+.card-header + .table-responsive,
+.card-header + .list-group {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+/* Gradient edge: only for the one box that matters most on a page (login, key figure). */
+.cg-edge {
+  position: relative;
+}
+
+.cg-edge::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: linear-gradient(135deg, var(--cg-g1), var(--cg-g2));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+/* Neon: only for something that needs an answer now. */
+.card.border-danger {
+  border-color: var(--cg-bad) !important;
+  box-shadow: 0 0 26px -8px var(--cg-bad) !important;
+}
+
+/* ---------- 4. Key figures ---------- */
+
+.cg-stat {
+  height: 100%;
+}
+
+.cg-stat .card-body {
+  display: flex;
+  align-items: flex-start;
+  gap: .85rem;
+}
+
+.cg-stat-icon {
+  --tone: var(--cg-accent);
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 12px;
+  font-size: 1.15rem;
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) var(--cg-tint), transparent);
+}
+
+.cg-stat-label {
+  font-size: .85rem;
+  color: var(--bs-secondary-color);
+}
+
+.cg-stat-value {
+  font-family: var(--cg-font-head);
+  font-size: 1.7rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -.02em;
+}
+
+.cg-stat-note {
+  font-size: .8rem;
+  color: var(--bs-secondary-color);
+}
+
+.tone-good { --tone: var(--cg-good) !important; }
+.tone-watch { --tone: var(--cg-watch) !important; }
+.tone-bad { --tone: var(--cg-bad) !important; }
+.tone-info { --tone: var(--cg-info) !important; }
+.tone-neutral { --tone: var(--cg-neutral) !important; }
+
+@media (max-width: 575.98px) {
+  .cg-stat .card-body {
+    flex-direction: column;
+    gap: .5rem;
+  }
+
+  .cg-stat-value {
+    font-size: 1.4rem;
+  }
+}
+
+/* ---------- 5. Navigation ---------- */
+
+.cg-header {
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+  padding: .75rem 0;
+}
+
+.cg-nav {
+  border-radius: var(--cg-radius);
+  padding: .5rem .85rem;
+  /* More solid than a card: page content scrolls underneath it. */
+  background: color-mix(in srgb, var(--cg-panel-solid) 82%, transparent);
+}
+
+.cg-nav .navbar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  font-weight: 600;
+  letter-spacing: -.02em;
+}
+
+.cg-mark {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 10px;
+  color: var(--cg-on-brand);
+  background: linear-gradient(135deg, var(--cg-g1), var(--cg-g2));
+}
+
+.cg-nav .nav-link {
+  --bs-nav-link-color: var(--bs-secondary-color);
+  padding: .45rem .7rem !important;
+  border-radius: var(--cg-radius-sm);
+  font-size: .92rem;
+  font-weight: 500;
+  color: var(--bs-secondary-color);
+}
+
+.cg-nav .nav-link:hover {
+  color: var(--bs-body-color);
+  background: var(--cg-hover);
+}
+
+.cg-nav .nav-link.active {
+  color: var(--cg-accent);
+  background: color-mix(in srgb, var(--cg-accent) var(--cg-tint), transparent);
+}
+
+.cg-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border-radius: var(--cg-radius-sm);
+  border: 1px solid var(--cg-line);
+  color: var(--bs-body-color);
+  background: transparent;
+}
+
+.cg-icon-btn:hover {
+  background: var(--cg-hover);
+  border-color: var(--cg-accent);
+}
+
+.cg-initial {
+  font-family: var(--cg-font-head);
+  font-weight: 600;
+}
+
+
+/* The long admin menu drops its icons where the row is tight. */
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+  .navbar-expand-xl .cg-nav-icon {
+    display: none;
+  }
+}
+
+/* The button shows the mode it switches to. */
+[data-bs-theme="dark"] .cg-to-dark,
+[data-bs-theme="light"] .cg-to-light {
+  display: none;
+}
+
+.dropdown-menu {
+  --bs-dropdown-bg: var(--cg-panel-solid);
+  --bs-dropdown-border-color: var(--cg-line);
+  --bs-dropdown-border-radius: 12px;
+  --bs-dropdown-link-hover-bg: var(--cg-hover);
+  box-shadow: var(--cg-shadow);
+}
+
+/* Report tabs */
+.nav-tabs {
+  --bs-nav-tabs-border-width: 0;
+  gap: .25rem;
+}
+
+.nav-tabs .nav-link {
+  border-radius: var(--cg-radius-sm);
+  font-weight: 500;
+  color: var(--bs-secondary-color);
+}
+
+.nav-tabs .nav-link:hover {
+  background: var(--cg-hover);
+}
+
+.nav-tabs .nav-link.active {
+  color: var(--cg-accent);
+  background: color-mix(in srgb, var(--cg-accent) var(--cg-tint), transparent);
+}
+
+.pagination {
+  --bs-pagination-color: var(--cg-accent);
+  --bs-pagination-hover-color: var(--cg-accent);
+  --bs-pagination-bg: var(--cg-panel);
+  --bs-pagination-border-color: var(--cg-line);
+  --bs-pagination-hover-bg: var(--cg-hover);
+  --bs-pagination-hover-border-color: var(--cg-line);
+  --bs-pagination-disabled-bg: transparent;
+  --bs-pagination-disabled-border-color: var(--cg-line);
+  --bs-pagination-active-bg: var(--cg-g1);
+  --bs-pagination-active-border-color: var(--cg-g1);
+  --bs-pagination-active-color: var(--cg-on-brand);
+}
+
+/* ---------- 6. Buttons ---------- */
+
+.btn {
+  --bs-btn-border-radius: var(--cg-radius-sm);
+  --bs-btn-font-weight: 500;
+}
+
+.btn-sm {
+  --bs-btn-border-radius: 8px;
+}
+
+.btn-lg {
+  --bs-btn-border-radius: 12px;
+  --bs-btn-font-size: 1.05rem;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--cg-info);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+/* The gradient marks the main action of the page. */
+.btn-primary {
+  --bs-btn-color: var(--cg-on-brand);
+  --bs-btn-hover-color: var(--cg-on-brand);
+  --bs-btn-active-color: var(--cg-on-brand);
+  --bs-btn-disabled-color: var(--cg-on-brand);
+  --bs-btn-bg: var(--cg-g1);
+  --bs-btn-hover-bg: var(--cg-g1);
+  --bs-btn-active-bg: var(--cg-g1);
+  --bs-btn-disabled-bg: var(--cg-g1);
+  border-color: transparent !important;
+  background-image: linear-gradient(100deg, var(--cg-g1), var(--cg-g2));
+  background-origin: border-box;
+}
+
+.btn-primary:hover {
+  box-shadow: 0 6px 22px -8px var(--cg-g2);
+  filter: brightness(1.06);
+}
+
+/* Small primary buttons (filters, row actions) stay flat, so they do not compete with it. */
+.btn-primary.btn-sm {
+  background-image: none;
+}
+
+.btn-success,
+.btn-danger {
+  --bs-btn-color: var(--cg-solid-text);
+  --bs-btn-hover-color: var(--cg-solid-text);
+  --bs-btn-active-color: var(--cg-solid-text);
+  --bs-btn-bg: var(--btn-tone);
+  --bs-btn-border-color: transparent;
+  --bs-btn-hover-bg: color-mix(in srgb, var(--btn-tone) 88%, var(--bs-body-color));
+  --bs-btn-hover-border-color: transparent;
+  --bs-btn-active-bg: var(--btn-tone);
+  --bs-btn-active-border-color: transparent;
+}
+
+[data-bs-theme="light"] { --cg-solid-text: #ffffff; }
+[data-bs-theme="dark"] { --cg-solid-text: #0a0f1c; }
+
+.btn-success { --btn-tone: var(--cg-good); }
+.btn-danger { --btn-tone: var(--cg-bad); }
+
+.btn-outline-primary { --btn-tone: var(--cg-accent); }
+.btn-outline-secondary { --btn-tone: var(--bs-body-color); }
+.btn-outline-success { --btn-tone: var(--cg-good); }
+.btn-outline-warning { --btn-tone: var(--cg-watch); }
+.btn-outline-danger { --btn-tone: var(--cg-bad); }
+
+[class*="btn-outline-"] {
+  --bs-btn-color: var(--btn-tone);
+  --bs-btn-border-color: color-mix(in srgb, var(--btn-tone) 45%, transparent);
+  --bs-btn-hover-color: var(--btn-tone);
+  --bs-btn-hover-bg: color-mix(in srgb, var(--btn-tone) 12%, transparent);
+  --bs-btn-hover-border-color: var(--btn-tone);
+  --bs-btn-active-color: var(--btn-tone);
+  --bs-btn-active-bg: color-mix(in srgb, var(--btn-tone) 20%, transparent);
+  --bs-btn-active-border-color: var(--btn-tone);
+  --bs-btn-disabled-color: var(--btn-tone);
+  --bs-btn-disabled-border-color: color-mix(in srgb, var(--btn-tone) 45%, transparent);
+}
+
+/* ---------- 7. Forms ---------- */
+
+.form-label {
+  font-weight: 500;
+}
+
+.form-control,
+.form-select {
+  background-color: var(--cg-field);
+  border-color: var(--cg-field-line);
+  border-radius: var(--cg-radius-sm);
+  color: var(--bs-body-color);
+}
+
+.form-control-sm,
+.form-select-sm {
+  border-radius: 8px;
+}
+
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+  border-color: var(--cg-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cg-accent) 28%, transparent);
+  outline: 0;
+}
+
+.form-control:focus {
+  background-color: var(--cg-field);
+  color: var(--bs-body-color);
+}
+
+.form-control::placeholder {
+  color: var(--bs-secondary-color);
+  opacity: .85;
+}
+
+.form-control:disabled,
+.form-select:disabled {
+  background-color: transparent;
+  opacity: .65;
+}
+
+.form-select option {
+  color: var(--bs-body-color);
+  background-color: var(--cg-panel-solid);
+}
+
+.form-check-input {
+  background-color: var(--cg-field);
+  border-color: var(--cg-field-line);
+}
+
+.form-check-input:checked {
+  background-color: #2563eb;
+  border-color: #2563eb;
+}
+
+.input-validation-error {
+  border-color: var(--cg-bad);
+}
+
+.input-group-text {
+  background: var(--cg-hover);
+  border-color: var(--cg-field-line);
+}
+
+/* ---------- 8. Tables and lists: calmer than the boxes around them ---------- */
+
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--bs-body-color);
+  --bs-table-border-color: var(--cg-line);
+  --bs-table-hover-bg: var(--cg-hover);
+  --bs-table-hover-color: var(--bs-body-color);
+  --bs-table-active-bg: var(--cg-hover);
+}
+
+.table-responsive {
+  background: color-mix(in srgb, var(--cg-panel-solid) 55%, transparent);
+}
+
+.table > :not(caption) > * > * {
+  padding: .7rem .85rem;
+}
+
+.table-sm > :not(caption) > * > * {
+  padding: .5rem .85rem;
+}
+
+.cg-thead th {
+  font-size: .82rem;
+  font-weight: 600;
+  color: var(--bs-secondary-color);
+  background: color-mix(in srgb, var(--cg-accent) 7%, transparent);
+  white-space: nowrap;
+}
+
+.table > tbody > tr:last-child > * {
+  border-bottom-width: 0;
+}
+
+.list-group {
+  --bs-list-group-bg: transparent;
+  --bs-list-group-border-color: var(--cg-line);
+  --bs-list-group-item-padding-x: 1.15rem;
+  --bs-list-group-item-padding-y: .8rem;
+}
+
+.list-group-item-danger {
+  --bs-list-group-color: var(--bs-body-color);
+  --bs-list-group-bg: color-mix(in srgb, var(--cg-bad) 9%, transparent);
+}
+
+/* ---------- 9. Badges and alerts: tinted, with readable text in the same hue ---------- */
+
+.badge {
+  --tone: var(--cg-neutral);
+  padding: .38em .7em;
+  font-weight: 600;
+  border-radius: 99px;
+}
+
+.badge[class*="text-bg-"] {
+  color: var(--tone) !important;
+  background-color: color-mix(in srgb, var(--tone) var(--cg-tint), transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--tone) 38%, transparent) !important;
+}
+
+.badge.text-bg-primary { --tone: var(--cg-accent); }
+.badge.text-bg-info { --tone: var(--cg-info); }
+.badge.text-bg-success { --tone: var(--cg-good); }
+.badge.text-bg-warning { --tone: var(--cg-watch); }
+.badge.text-bg-danger { --tone: var(--cg-bad); }
+.badge.text-bg-dark { --tone: var(--bs-body-color); }
+
+.alert {
+  --tone: var(--cg-accent);
+  --bs-alert-border-radius: 12px;
+  --bs-alert-color: var(--bs-body-color);
+  --bs-alert-bg: color-mix(in srgb, var(--tone) 9%, var(--cg-panel-solid));
+  --bs-alert-border-color: color-mix(in srgb, var(--tone) 45%, transparent);
+  --bs-alert-link-color: var(--tone);
+}
+
+.alert-success { --tone: var(--cg-good); }
+.alert-warning { --tone: var(--cg-watch); }
+.alert-danger { --tone: var(--cg-bad); }
+.alert-info { --tone: var(--cg-info); }
+.alert-light, .alert-secondary { --tone: var(--cg-neutral); }
+
+/* An empty validation summary must not show as an empty red box. */
+.validation-summary-valid {
+  display: none;
+}
+
+/* ---------- 10. Welcome and login ---------- */
+
+.cg-hero {
+  padding: clamp(1.5rem, 6vh, 4.5rem) 0;
+}
+
+.cg-hero-title {
+  font-size: clamp(2rem, 1.3rem + 2.8vw, 3.25rem);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -.03em;
+}
+
+.cg-lead {
+  max-width: 34rem;
+  font-size: 1.1rem;
+  color: var(--bs-secondary-color);
+}
+
+.cg-points {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cg-points li {
+  display: flex;
+  gap: .85rem;
+  align-items: flex-start;
+}
+
+/* ---------- 11. People's settings ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn, .nav-link, .cg-icon-btn, .form-control, .form-select {
+    transition: background-color .15s, border-color .15s, box-shadow .15s, color .15s, filter .15s;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .card, .cg-nav {
+    background: var(--cg-panel-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* site.js switches to light mode while printing. */
+@media print {
+  .cg-header, .cg-footer, body::before {
+    display: none !important;
+  }
+
+  .card {
+    box-shadow: none !important;
+    border-color: #ccc;
+  }
+}

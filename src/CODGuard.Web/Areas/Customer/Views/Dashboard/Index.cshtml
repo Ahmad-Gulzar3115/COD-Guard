@@ -1,0 +1,58 @@
+﻿@model CustomerDashboardViewModel
+@{
+    ViewData["Title"] = "My orders";
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-0">My orders</h1>
+        <div class="text-muted small">Signed in as @User.Identity?.Name</div>
+    </div>
+    <a asp-controller="Shop" asp-action="Catalog" class="btn btn-primary">Shop</a>
+</div>
+
+@foreach (var d in Model.PendingDisputes)
+{
+    <partial name="_DisputeQuestion" model="(d, (int?)null)" />
+}
+
+<div class="row g-3 mb-3">
+    <div class="col-4"><partial name="_StatTile" model='new CODGuard.Web.ViewModels.StatTileViewModel("Active", Model.Active.ToString(), "bi-truck")' /></div>
+    <div class="col-4"><partial name="_StatTile" model='new CODGuard.Web.ViewModels.StatTileViewModel("Delivered", Model.Delivered.ToString(), "bi-check2-circle", "good")' /></div>
+    <div class="col-4"><partial name="_StatTile" model='new CODGuard.Web.ViewModels.StatTileViewModel("Cancelled / returned", Model.Closed.ToString(), "bi-arrow-return-left", "neutral")' /></div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header fw-semibold">Order history</div>
+    @if (Model.Orders.Count == 0)
+    {
+        <div class="card-body text-muted">
+            You have no orders yet. <a asp-controller="Shop" asp-action="Catalog">Start shopping</a>.
+        </div>
+    }
+    else
+    {
+        <ul class="list-group list-group-flush">
+            @foreach (var o in Model.Orders)
+            {
+                <li class="list-group-item">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div>
+                            <div class="fw-semibold">@o.OrderNo
+                                <span class="badge @o.StatusCss ms-1">@o.StatusText</span>
+                                @if (o.HasOpenDispute)
+                                {
+                                    <span class="badge text-bg-danger ms-1">Answer needed</span>
+                                }
+                            </div>
+                            <div class="small text-muted">
+                                @o.CreatedAtLocal.ToString("dd MMM yyyy, h:mm tt") &middot; @o.ItemCount item@(o.ItemCount == 1 ? "" : "s") &middot; Rs @o.CashToPay.ToString("N0") on delivery
+                            </div>
+                        </div>
+                        <a asp-controller="Orders" asp-action="Details" asp-route-id="@o.Id" class="btn btn-sm btn-outline-primary">Track</a>
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+</div>

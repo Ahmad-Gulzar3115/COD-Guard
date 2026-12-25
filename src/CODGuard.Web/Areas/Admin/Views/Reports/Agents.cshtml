@@ -1,0 +1,49 @@
+@model ReportPageViewModel
+@{
+    ViewData["Title"] = "Reports: agents";
+}
+
+<partial name="_ReportHeader" model="Model" />
+
+<div class="card shadow-sm">
+    <div class="card-header fw-semibold">Agent performance</div>
+    @if (Model.Data.Agents.Count == 0)
+    {
+        <div class="card-body text-muted">No agent activity matches these filters.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0">
+                <thead class="cg-thead">
+                    <tr>
+                        <th>Agent</th>
+                        <th class="text-end">Orders assigned</th>
+                        <th class="text-end">Verified</th>
+                        <th class="text-end">Confirmed</th>
+                        <th class="text-end" title="Confirmed ÷ verified">Confirmation rate</th>
+                        <th class="text-end">Calls</th>
+                        <th class="text-end">Unreachable calls</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var a in Model.Data.Agents)
+                    {
+                        <tr>
+                            <td>@a.AgentName</td>
+                            <td class="text-end">@a.Assigned</td>
+                            <td class="text-end">@a.Verified</td>
+                            <td class="text-end">@a.Confirmed</td>
+                            <td class="text-end">@ReportPageViewModel.Pct(a.ConfirmationRate)</td>
+                            <td class="text-end">@a.Calls</td>
+                            <td class="text-end">@a.UnreachableCalls</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer small text-muted">
+            Verified = confirmed, or cancelled after at least one call (including the automatic cancel after the last unreachable call).
+        </div>
+    }
+</div>

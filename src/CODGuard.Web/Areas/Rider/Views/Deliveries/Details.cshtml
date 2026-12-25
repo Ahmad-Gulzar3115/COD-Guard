@@ -1,0 +1,82 @@
+@model RiderDeliveryViewModel
+@{
+    ViewData["Title"] = $"Deliver {Model.OrderNo}";
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h1 class="h3 mb-0">Deliver @Model.OrderNo</h1>
+    <span class="badge text-bg-secondary fs-6">@Model.Status</span>
+</div>
+
+<div class="row g-3">
+    <div class="col-12 col-lg-5">
+        <div class="card shadow-sm mb-3">
+            <div class="card-header fw-semibold">Customer</div>
+            <div class="card-body">
+                <div class="fw-semibold">@Model.CustomerName</div>
+                <div class="font-monospace mb-2">@Model.PhoneMasked</div>
+                <div>@Model.Address</div>
+                <div class="text-muted small">Landmark: @Model.Landmark</div>
+                <div class="alert alert-light border mt-3 mb-0 py-2">
+                    Collect <strong class="fs-5">Rs @Model.CashToCollect.ToString("N0")</strong> in cash
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-3">
+            <div class="card-header fw-semibold">Parcel contents</div>
+            <ul class="list-group list-group-flush">
+                @foreach (var line in Model.Items)
+                {
+                    <li class="list-group-item">@line.ProductName &times; @line.Quantity</li>
+                }
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-7">
+        <div class="card shadow-sm mb-3">
+            <div class="card-header fw-semibold">Log this attempt (@Model.Attempts.Count of @Model.MaxAttempts used)</div>
+            <div class="card-body">
+                @if (Model.CanLog)
+                {
+                    <form asp-action="LogAttempt" asp-route-id="@Model.Id" method="post">
+                        <input type="hidden" asp-for="Form.RowVersion" />
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" asp-for="Form.Outcome" value="@DeliveryOutcome.Delivered" id="outDelivered" required />
+                                <label class="form-check-label" for="outDelivered">Delivered: cash collected</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" asp-for="Form.Outcome" value="@DeliveryOutcome.Refused" id="outRefused" />
+                                <label class="form-check-label" for="outRefused">Refused: customer would not take the parcel</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" asp-for="Form.Outcome" value="@DeliveryOutcome.Rescheduled" id="outRescheduled" />
+                                <label class="form-check-label" for="outRescheduled">Rescheduled: customer asked for another time</label>
+                            </div>
+                            @if (Model.IsLastAttempt)
+                            {
+                                <div class="small text-danger fw-semibold mt-2">Last attempt: if not delivered now, the parcel is marked Returned.</div>
+                            }
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Form.Reason" class="form-label">Reason <span class="text-muted small">(required when refused)</span></label>
+                            <textarea asp-for="Form.Reason" class="form-control" rows="2" maxlength="500"></textarea>
+                            <div class="form-text">The customer will be asked to confirm a refusal, so write exactly what happened.</div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Save attempt</button>
+                    </form>
+                }
+                else
+                {
+                    <p class="text-muted mb-0">Nothing more to log for this parcel (@Model.Status).</p>
+                }
+            </div>
+        </div>
+
+        <partial name="_DeliveryHistory" model="Model.Attempts" />
+    </div>
+</div>
+
+<a asp-action="Index" class="btn btn-outline-secondary">Back to my deliveries</a>

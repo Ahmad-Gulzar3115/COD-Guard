@@ -1,0 +1,18 @@
+@model CODGuard.Web.ViewModels.StatTileViewModel
+@{
+    var tone = string.IsNullOrEmpty(Model.Tone) ? "" : "tone-" + Model.Tone;
+    var text = Model.ColourValue ? Model.Tone switch { "good" => "text-success", "bad" => "text-danger", "watch" => "text-warning-emphasis", _ => "" } : "";
+}
+<div class="card cg-stat @(Model.Highlight ? "cg-edge" : "")">
+    <div class="card-body">
+        <span class="cg-stat-icon @tone" aria-hidden="true"><i class="bi @Model.Icon"></i></span>
+        <div>
+            <div class="cg-stat-label">@Model.Label</div>
+            <div class="cg-stat-value @text">@Model.Value</div>
+            @if (Model.Note is not null)
+            {
+                <div class="cg-stat-note">@Model.Note</div>
+            }
+        </div>
+    </div>
+</div>

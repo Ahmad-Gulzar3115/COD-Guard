@@ -1,0 +1,56 @@
+@model CODGuard.Web.ViewModels.Disputes.DisputePageViewModel
+@using CODGuard.Core.Models
+@{
+    ViewData["Title"] = "Your delivery";
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+        <div class="card cg-edge">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-3">Did you refuse this parcel?</h1>
+
+                @if (Model.Status != DisputeLookup.Open)
+                {
+                    <div class="alert @(Model.Status == DisputeLookup.AlreadyAnswered ? "alert-success" : "alert-warning") mb-0">@Model.Message</div>
+                }
+                else
+                {
+                    <dl class="row mb-3">
+                        <dt class="col-5">Order</dt>
+                        <dd class="col-7 fw-semibold">@Model.OrderNo</dd>
+                        <dt class="col-5">Phone</dt>
+                        <dd class="col-7 font-monospace">@Model.PhoneMasked</dd>
+                        <dt class="col-5">Rider's report</dt>
+                        <dd class="col-7">Refused on @Model.RefusedAtLocal?.ToString("dd MMM, h:mm tt")
+                            @if (!string.IsNullOrEmpty(Model.RiderReason))
+                            {
+                                <div class="small text-muted">"@Model.RiderReason"</div>
+                            }
+                        </dd>
+                    </dl>
+
+                    <p>Our rider says you did not accept this parcel. Please tell us what really happened. It takes one tap.</p>
+
+                    <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+
+                    <form method="post" action="/dispute/@Model.Token">
+                        @Html.AntiForgeryToken()
+                        <div class="mb-3">
+                            <label asp-for="Comment" class="form-label small"></label>
+                            <textarea asp-for="Comment" name="Comment" class="form-control" rows="2" maxlength="500"></textarea>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button type="submit" name="Answer" value="refused" class="btn btn-outline-secondary btn-lg">Yes, I refused</button>
+                            <button type="submit" name="Answer" value="notcame" class="btn btn-danger btn-lg">No, the rider never came</button>
+                        </div>
+                    </form>
+
+                    <p class="small text-muted mt-3 mb-0">
+                        This link works once, until @Model.ExpiresAtLocal?.ToString("dd MMM, h:mm tt") (Pakistan time).
+                    </p>
+                }
+            </div>
+        </div>
+    </div>
+</div>

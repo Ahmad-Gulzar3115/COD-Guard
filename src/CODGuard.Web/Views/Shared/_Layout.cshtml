@@ -1,0 +1,134 @@
+@using CODGuard.Core.Constants
+@{
+    var area = ViewContext.RouteData.Values["area"]?.ToString() ?? "";
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+
+    // The menu of the signed-in role. It only hides links; [Authorize] on the controllers is the protection.
+    // Key = "Controller" or "Controller/Action"; Also = another controller that belongs to the same menu item.
+    var role = User.IsInRole(Roles.Admin) ? Roles.Admin
+        : User.IsInRole(Roles.Agent) ? Roles.Agent
+        : User.IsInRole(Roles.Rider) ? Roles.Rider
+        : User.IsInRole(Roles.Customer) ? Roles.Customer : "";
+
+    (string Controller, string Action, string Label, string Icon, string Also)[] menu =
+        role == Roles.Admin ? [
+            ("Dashboard", "Index", "Dashboard", "bi-grid-1x2", ""),
+            ("Orders", "Index", "Orders", "bi-receipt", ""),
+            ("Orders", "Create", "New order", "bi-plus-circle", ""),
+            ("Dispatch", "Index", "Dispatch", "bi-truck", ""),
+            ("Cities", "Index", "Cities & areas", "bi-geo-alt", ""),
+            ("Products", "Index", "Products", "bi-box-seam", ""),
+            ("Staff", "Index", "Staff", "bi-people", ""),
+            ("Reports", "Index", "Reports", "bi-bar-chart", "")]
+        : role == Roles.Agent ? [
+            ("Dashboard", "Index", "Dashboard", "bi-grid-1x2", ""),
+            ("Verifications", "Index", "My verifications", "bi-telephone", "")]
+        : role == Roles.Rider ? [
+            ("Dashboard", "Index", "Dashboard", "bi-grid-1x2", ""),
+            ("Deliveries", "Index", "My deliveries", "bi-truck", "")]
+        : role == Roles.Customer ? [
+            ("Shop", "Catalog", "Shop", "bi-bag", ""),
+            ("Dashboard", "Index", "My orders", "bi-receipt", "Orders")]
+        : [];
+
+    bool IsActive((string Controller, string Action, string Label, string Icon, string Also) m)
+    {
+        if (area != role || role == "") return false;
+        if (controller == "Orders" && role == Roles.Admin)
+        {
+            // Two menu items share the Orders controller: "New order" is only its Create page.
+            return m.Controller == "Orders" && (m.Action == "Create") == (action == "Create");
+        }
+        return m.Controller == controller || m.Also == controller;
+    }
+
+    // The admin menu is long, so it folds into the menu button on smaller screens than the others.
+    var expand = role == Roles.Admin ? "navbar-expand-xl" : "navbar-expand-md";
+}
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - CODGuard</title>
+    <script>
+        // Before anything is drawn, so the page never flashes in the wrong mode:
+        // the saved choice, or the computer's own light/dark setting.
+        (function () {
+            let mode = null;
+            try { mode = localStorage.getItem('codguard-theme'); } catch { }
+            if (mode !== 'light' && mode !== 'dark') {
+                mode = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+            document.documentElement.setAttribute('data-bs-theme', mode);
+        })();
+    </script>
+    <script type="importmap"></script>
+    <link rel="icon" href="~/favicon.ico" sizes="48x48" asp-append-version="true" />
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" asp-append-version="true" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="cg-header">
+        <div class="container">
+            <nav class="navbar @expand cg-nav" aria-label="Main">
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <span class="cg-mark" aria-hidden="true"><i class="bi bi-shield-check"></i></span>
+                    CODGuard
+                </a>
+                <div class="d-flex align-items-center gap-2 @(role == Roles.Admin ? "order-xl-last" : "order-md-last") ms-auto">
+                    <button type="button" class="cg-icon-btn" id="themeToggle" aria-label="Switch between light and dark mode" title="Light or dark mode">
+                        <i class="bi bi-moon-stars cg-to-dark" aria-hidden="true"></i>
+                        <i class="bi bi-sun cg-to-light" aria-hidden="true"></i>
+                    </button>
+                    <partial name="_LoginPartial" />
+                    @if (menu.Length > 0)
+                    {
+                        <button class="cg-icon-btn navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                                aria-controls="mainNav" aria-expanded="false" aria-label="Menu">
+                            <i class="bi bi-list fs-5" aria-hidden="true"></i>
+                        </button>
+                    }
+                </div>
+                @if (menu.Length > 0)
+                {
+                    <div class="collapse navbar-collapse" id="mainNav">
+                        <ul class="navbar-nav me-auto gap-1 py-2 py-md-0">
+                            @foreach (var m in menu)
+                            {
+                                var active = IsActive(m);
+                                <li class="nav-item">
+                                    <a class="nav-link @(active ? "active" : "")" aria-current="@(active ? "page" : null)"
+                                       asp-area="@role" asp-controller="@m.Controller" asp-action="@m.Action">
+                                        <i class="bi @m.Icon cg-nav-icon me-2" aria-hidden="true"></i>@m.Label
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                }
+            </nav>
+        </div>
+    </header>
+
+    <div class="container cg-page">
+        <main role="main" class="pt-3 pb-4">
+            <partial name="_Alerts" />
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="cg-footer">
+        <div class="container">
+            &copy; 2026 CODGuard &middot; COD Order Assurance
+        </div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

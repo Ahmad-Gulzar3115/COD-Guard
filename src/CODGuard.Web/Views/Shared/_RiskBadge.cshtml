@@ -1,0 +1,13 @@
+@model CODGuard.Web.ViewModels.Orders.RiskBadgeViewModel
+@using CODGuard.Core.Enums
+@{
+    // Low = green, Medium = amber, High = red (same colours everywhere in the app).
+    var css = Model.Level switch
+    {
+        RiskLevel.High => "text-bg-danger",
+        RiskLevel.Medium => "text-bg-warning",
+        _ => "text-bg-success",
+    };
+    var size = Model.Large ? "fs-5 px-3 py-2" : "";
+}
+<span class="badge @css @size" title="Risk score @Model.Score of 100">@Model.Level &middot; @Model.Score</span>

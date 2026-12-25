@@ -1,0 +1,42 @@
+@model OrderDetailsViewModel
+@{
+    ViewData["Title"] = "Order placed";
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-md-10 col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-1">Order @Model.OrderNo</h1>
+                <p class="text-muted mb-3">Placed @Model.CreatedAtLocal.ToString("dd MMM yyyy, h:mm tt") &middot; Status: <strong>@Model.Status</strong></p>
+
+                <ul class="list-group mb-3">
+                    @foreach (var line in Model.Items)
+                    {
+                        <li class="list-group-item d-flex justify-content-between gap-2">
+                            <span>@line.ProductName &times; @line.Quantity</span>
+                            <span class="text-nowrap">Rs @line.LineTotal.ToString("N0")</span>
+                        </li>
+                    }
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Delivery charge</span><span class="text-nowrap">Rs @Model.DeliveryCharge.ToString("N0")</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between fw-semibold">
+                        <span>Cash to pay on delivery</span><span class="text-nowrap">Rs @Model.CashToCollect.ToString("N0")</span>
+                    </li>
+                </ul>
+
+                <p class="mb-1"><strong>Deliver to:</strong> @Model.Address</p>
+                <p class="text-muted small mb-3">Landmark: @Model.Landmark</p>
+
+                <div class="alert alert-info mb-3">Our team will call @Model.CustomerPhone to confirm your order before it is dispatched.</div>
+
+                <div class="d-flex flex-column flex-sm-row gap-2">
+                    <a asp-action="Catalog" class="btn btn-outline-primary">Continue shopping</a>
+                    <a asp-controller="Orders" asp-action="Details" asp-route-id="@Model.Id" class="btn btn-primary">Track this order</a>
+                    <a asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-secondary">My orders</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

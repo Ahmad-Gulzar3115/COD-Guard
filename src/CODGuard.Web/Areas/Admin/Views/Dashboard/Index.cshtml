@@ -1,0 +1,108 @@
+﻿@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Admin dashboard";
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-0">Admin dashboard</h1>
+        <div class="text-muted small">Last @Model.SummaryDays days &middot; <a asp-controller="Reports" asp-action="Index">full reports</a></div>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="Orders" asp-action="Index" class="btn btn-outline-secondary">Orders</a>
+        <a asp-controller="Dispatch" asp-action="Index" class="btn btn-primary">Dispatch</a>
+    </div>
+</div>
+
+@{ var s = Model.Summary; }
+<div class="row g-3 mb-3">
+    <div class="col-6 col-xl-3"><partial name="_StatTile" model='new StatTileViewModel("Confirmation rate", ReportPageViewModel.Pct(s.ConfirmationRate), "bi-telephone", "info", s.Confirmed + " of " + s.Verified + " verified")' /></div>
+    <div class="col-6 col-xl-3"><partial name="_StatTile" model='new StatTileViewModel("Delivery success", ReportPageViewModel.Pct(s.DeliverySuccess), "bi-check2-circle", ReportPageViewModel.PctTone(s.DeliverySuccess, true), s.Delivered + " of " + s.Dispatched + " dispatched", ColourValue: true)' /></div>
+    <div class="col-6 col-xl-3"><partial name="_StatTile" model='new StatTileViewModel("Returned (RTO)", ReportPageViewModel.Pct(s.Rto), "bi-arrow-return-left", ReportPageViewModel.PctTone(s.Rto, false), s.Returned + " returned", ColourValue: true)' /></div>
+    <div class="col-6 col-xl-3"><partial name="_StatTile" model='new StatTileViewModel("Estimated savings", "Rs " + s.EstimatedSavings.ToString("N0"), "bi-piggy-bank", "good", s.CancelledBeforeDispatch + " stopped before dispatch", Highlight: true)' /></div>
+</div>
+
+<div class="card shadow-sm mb-3">
+    <div class="card-header fw-semibold d-flex justify-content-between align-items-center">
+        <span>Refused: reattempt window open</span>
+        <span class="badge text-bg-secondary">@Model.ReattemptAlerts.Count</span>
+    </div>
+    @if (Model.ReattemptAlerts.Count == 0)
+    {
+        <div class="card-body text-muted small">No refused parcels are waiting for a reattempt.</div>
+    }
+    else
+    {
+        <ul class="list-group list-group-flush">
+            @foreach (var a in Model.ReattemptAlerts)
+            {
+                var denied = a.DisputeResponse == DisputeResponse.CustomerDeniedRefusal;
+                <li class="list-group-item @(denied ? "list-group-item-danger" : "")">
+                    <div class="row g-2 align-items-start">
+                        <div class="col-12 col-lg-6">
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                <a asp-controller="Orders" asp-action="Details" asp-route-id="@a.OrderId" class="fw-semibold">@a.OrderNo</a>
+                                <span class="badge @(a.Overdue ? "text-bg-dark" : a.TimeLeft.TotalHours < 6 ? "text-bg-danger" : "text-bg-warning")"
+                                      title="Deadline @a.DeadlineLocal.ToString("dd MMM, h:mm tt")">@a.TimeLeftText</span>
+                                @if (denied)
+                                {
+                                    <span class="badge text-bg-danger">Customer says rider never came</span>
+                                }
+                                else if (a.DisputeResponse == DisputeResponse.CustomerConfirmedRefusal)
+                                {
+                                    <span class="badge text-bg-secondary">Customer confirmed refusal</span>
+                                }
+                                else if (a.DisputeResponse == DisputeResponse.Expired)
+                                {
+                                    <span class="badge text-bg-secondary">Dispute expired</span>
+                                }
+                                else if (a.DisputeResponse == DisputeResponse.Pending)
+                                {
+                                    <span class="badge text-bg-light border">Waiting for customer</span>
+                                }
+                            </div>
+                            <div class="small">@a.CustomerName &middot; @a.Area</div>
+                            <div class="small text-muted">
+                                Refused @a.RefusedAtLocal.ToString("dd MMM, h:mm tt") by @a.RiderName
+                                @if (!string.IsNullOrEmpty(a.RefusalReason))
+                                {
+                                    <span>: "@a.RefusalReason"</span>
+                                }
+                            </div>
+                            @if (!string.IsNullOrEmpty(a.CustomerComment))
+                            {
+                                <div class="small">Customer: "@a.CustomerComment"</div>
+                            }
+                        </div>
+                        <div class="col-12 col-lg-6 d-flex flex-column flex-sm-row gap-2 justify-content-lg-end">
+                            @if (a.CanSendLink)
+                            {
+                                <form asp-action="SendDisputeLink" method="post" class="m-0">
+                                    <input type="hidden" name="disputeId" value="@a.DisputeId" />
+                                    <button type="submit" class="btn btn-sm btn-success text-nowrap">Send dispute link</button>
+                                </form>
+                            }
+                            @if (!a.Overdue && a.RiderOptions.Count > 0)
+                            {
+                                <form asp-action="Reattempt" asp-route-id="@a.OrderId" method="post" class="d-flex gap-2 m-0">
+                                    <input type="hidden" name="RowVersion" value="@a.RowVersion" />
+                                    <select name="RiderId" class="form-select form-select-sm" required aria-label="Rider for reattempt">
+                                        <option value="">Reattempt with…</option>
+                                        @foreach (var r in a.RiderOptions)
+                                        {
+                                            <option value="@r.Value">@r.Text</option>
+                                        }
+                                    </select>
+                                    <button type="submit" class="btn btn-sm btn-primary">Go</button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                </li>
+            }
+        </ul>
+        <div class="card-footer small text-muted">
+            A refused parcel that is not reattempted within @Model.ReattemptWindowHours hours is marked Returned automatically.
+        </div>
+    }
+</div>

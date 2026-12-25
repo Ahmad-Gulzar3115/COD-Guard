@@ -1,0 +1,86 @@
+@model CustomerOrderDetailsViewModel
+@{
+    ViewData["Title"] = $"Order {Model.Order.OrderNo}";
+    var o = Model.Order;
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+        <h1 class="h4 mb-0">Order @o.OrderNo <span class="badge @Model.StatusCss align-middle">@Model.StatusText</span></h1>
+        <div class="text-muted small">Placed @o.CreatedAtLocal.ToString("dd MMM yyyy, h:mm tt")</div>
+    </div>
+    <a asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-secondary">My orders</a>
+</div>
+
+@if (Model.OpenDispute is not null)
+{
+    <partial name="_DisputeQuestion" model="(Model.OpenDispute, (int?)o.Id)" />
+}
+
+<div class="row g-3">
+    <div class="col-12 col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-header fw-semibold">Tracking</div>
+            <div class="card-body">
+                <ol class="list-unstyled mb-0">
+                    @for (var i = 0; i < Model.Timeline.Count; i++)
+                    {
+                        var s = Model.Timeline[i];
+                        var last = i == Model.Timeline.Count - 1;
+                        <li class="d-flex gap-3">
+                            <div class="d-flex flex-column align-items-center" aria-hidden="true">
+                                <span class="rounded-circle @s.DotCss" style="width:14px;height:14px;margin-top:4px;flex:0 0 auto"></span>
+                                @if (!last)
+                                {
+                                    <span class="border-start flex-grow-1 my-1" style="min-height:18px"></span>
+                                }
+                            </div>
+                            <div class="pb-3 @(s.State == CODGuard.Core.Rules.TimelineState.Upcoming ? "text-muted" : "")">
+                                <div class="fw-semibold @(s.State == CODGuard.Core.Rules.TimelineState.Problem ? "text-danger" : "")">@s.Title</div>
+                                @if (s.AtLocal is not null)
+                                {
+                                    <div class="small text-muted">@s.AtLocal.Value.ToString("dd MMM, h:mm tt")</div>
+                                }
+                                @if (!string.IsNullOrEmpty(s.Detail))
+                                {
+                                    <div class="small">@s.Detail</div>
+                                }
+                            </div>
+                        </li>
+                    }
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-header fw-semibold">Your order</div>
+            <ul class="list-group list-group-flush">
+                @foreach (var line in o.Items)
+                {
+                    <li class="list-group-item d-flex justify-content-between gap-2">
+                        <span>@line.ProductName &times; @line.Quantity</span>
+                        <span class="text-nowrap">Rs @line.LineTotal.ToString("N0")</span>
+                    </li>
+                }
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>Delivery charge</span><span class="text-nowrap">Rs @o.DeliveryCharge.ToString("N0")</span>
+                </li>
+                @if (o.AdvancePaid > 0)
+                {
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Paid in advance</span><span class="text-nowrap">&minus; Rs @o.AdvancePaid.ToString("N0")</span>
+                    </li>
+                }
+                <li class="list-group-item d-flex justify-content-between fw-semibold">
+                    <span>Cash on delivery</span><span class="text-nowrap">Rs @o.CashToCollect.ToString("N0")</span>
+                </li>
+            </ul>
+            <div class="card-body small">
+                <div><strong>Deliver to:</strong> @o.Address</div>
+                <div class="text-muted">Landmark: @o.Landmark</div>
+            </div>
+        </div>
+    </div>
+</div>

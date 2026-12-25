@@ -1,0 +1,88 @@
+@model DispatchQueueViewModel
+@{
+    ViewData["Title"] = "Dispatch";
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h1 class="h3 mb-0">Dispatch</h1>
+    <span class="text-muted small">@Model.Rows.Count confirmed order(s) ready &middot; highest risk first</span>
+</div>
+
+@if (Model.Rows.Count == 0)
+{
+    <div class="alert alert-info">No confirmed orders are waiting. Orders appear here after an agent confirms them.</div>
+}
+
+@foreach (var r in Model.Rows)
+{
+    <div class="card shadow-sm mb-3 @(r.NeedsAdvanceOrOverride ? "border-danger" : "")">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-12 col-lg-5">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                        <div>
+                            <a asp-controller="Orders" asp-action="Details" asp-route-id="@r.Id" class="fw-semibold">@r.OrderNo</a>
+                            <div class="small text-muted">@r.CreatedAtLocal.ToString("dd MMM, h:mm tt")</div>
+                        </div>
+                        <partial name="_RiskBadge" model="r.RiskBadge" />
+                    </div>
+                    <div class="mt-1">@r.CustomerName &middot; @r.Area</div>
+                    <div class="small text-muted">
+                        Total Rs @r.Total.ToString("N0") &middot; delivery Rs @r.DeliveryCharge.ToString("N0") &middot; advance Rs @r.AdvancePaid.ToString("N0")
+                    </div>
+                    @if (r.RiskReasons.Count > 0)
+                    {
+                        <ul class="small text-muted ps-3 mb-0 mt-1">
+                            @foreach (var reason in r.RiskReasons)
+                            {
+                                <li>@reason</li>
+                            }
+                        </ul>
+                    }
+                    @if (!string.IsNullOrEmpty(r.OverrideNote))
+                    {
+                        <div class="small mt-1"><span class="fw-semibold">Override note:</span> @r.OverrideNote</div>
+                    }
+                </div>
+
+                <div class="col-12 col-lg-7">
+                    @if (r.NeedsAdvanceOrOverride)
+                    {
+                        <div class="alert alert-danger py-2 small mb-2">
+                            High risk: collect at least Rs @r.DeliveryCharge.ToString("N0") advance, or write an override note, before dispatch.
+                        </div>
+                    }
+                    @if (r.RiderOptions.Count == 0)
+                    {
+                        <div class="alert alert-warning py-2 small mb-0">
+                            No rider covers @r.Area. Add the area to a rider on the <a asp-controller="Staff" asp-action="Index">Staff</a> page.
+                        </div>
+                    }
+                    else
+                    {
+                        <form asp-action="Send" asp-route-id="@r.Id" method="post" class="row g-2">
+                            <input type="hidden" name="RowVersion" value="@r.RowVersion" />
+                            <div class="col-12 col-sm-6">
+                                <label class="form-label small mb-1" for="rider-@r.Id">Rider (covers this area)</label>
+                                <select id="rider-@r.Id" name="RiderId" class="form-select form-select-sm" asp-items="r.RiderOptions" required>
+                                    <option value="">Choose…</option>
+                                </select>
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <label class="form-label small mb-1" for="adv-@r.Id">Advance paid (Rs)</label>
+                                <input id="adv-@r.Id" name="AdvancePaid" type="number" min="0" max="@r.Total" step="1" class="form-control form-control-sm" value="@r.AdvancePaid.ToString("0")" />
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small mb-1" for="note-@r.Id">Override note <span class="text-muted">(only needed for high risk without advance)</span></label>
+                                <input id="note-@r.Id" name="OverrideNote" class="form-control form-control-sm" maxlength="500" placeholder="e.g. Repeat customer, verified on video call" />
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-sm btn-primary">Dispatch</button>
+                            </div>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}

@@ -1,0 +1,43 @@
+@model IssuedLinkViewModel
+@{
+    ViewData["Title"] = "Dispute link";
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header fw-semibold">Dispute link for @Model.OrderNo</div>
+            <div class="card-body">
+                <div class="alert alert-warning small">
+                    This link is shown <strong>only now</strong>; it is not stored. Send it to the customer before leaving this page.
+                    If you lose it, click "Send dispute link" again: a new link is made and this one stops working.
+                </div>
+
+                <label for="disputeMessage" class="form-label small">Message for the customer</label>
+                <textarea id="disputeMessage" class="form-control mb-3" rows="6" readonly>@Model.Message</textarea>
+
+                <div class="d-flex flex-column flex-sm-row gap-2">
+                    @if (Model.WhatsAppLink is not null)
+                    {
+                        <a href="@Model.WhatsAppLink" target="_blank" rel="noopener noreferrer" class="btn btn-success">Open WhatsApp</a>
+                    }
+                    <button type="button" class="btn btn-outline-secondary" id="copyDisputeMessage">Copy message</button>
+                    <a asp-action="Index" class="btn btn-outline-primary">Back to dashboard</a>
+                </div>
+
+                <div class="small text-muted mt-3">Link only: <span class="font-monospace text-break">@Model.Link</span></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('copyDisputeMessage')?.addEventListener('click', async function () {
+            const text = document.getElementById('disputeMessage');
+            try { await navigator.clipboard.writeText(text.value); } catch { text.select(); document.execCommand('copy'); }
+            this.textContent = 'Copied';
+            setTimeout(() => this.textContent = 'Copy message', 1500);
+        });
+    </script>
+}

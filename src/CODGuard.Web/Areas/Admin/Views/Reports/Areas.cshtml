@@ -1,0 +1,87 @@
+@model ReportPageViewModel
+@{
+    ViewData["Title"] = "Reports: areas and sources";
+}
+
+<partial name="_ReportHeader" model="Model" />
+
+<div class="row g-3">
+    <div class="col-12 col-xl-7">
+        <div class="card shadow-sm">
+            <div class="card-header fw-semibold">Areas (highest RTO first)</div>
+            @if (Model.Data.Areas.Count == 0)
+            {
+                <div class="card-body text-muted">No orders match these filters.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover align-middle mb-0">
+                        <thead class="cg-thead">
+                            <tr>
+                                <th>Area</th>
+                                <th class="text-end">Orders</th>
+                                <th class="text-end">Dispatched</th>
+                                <th class="text-end">Delivered</th>
+                                <th class="text-end">Returned</th>
+                                <th class="text-end">Success %</th>
+                                <th class="text-end">RTO %</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var a in Model.Data.Areas)
+                            {
+                                <tr>
+                                    <td>@a.AreaName <span class="text-muted small">@a.CityName</span></td>
+                                    <td class="text-end">@a.Orders</td>
+                                    <td class="text-end">@a.Dispatched</td>
+                                    <td class="text-end">@a.Delivered</td>
+                                    <td class="text-end">@a.Returned</td>
+                                    <td class="text-end @ReportPageViewModel.PctCss(a.DeliverySuccess, true)">@ReportPageViewModel.Pct(a.DeliverySuccess)</td>
+                                    <td class="text-end @ReportPageViewModel.PctCss(a.Rto, false)">@ReportPageViewModel.Pct(a.Rto)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="col-12 col-xl-5">
+        <div class="card shadow-sm">
+            <div class="card-header fw-semibold">Order sources</div>
+            @if (Model.Data.Sources.Count == 0)
+            {
+                <div class="card-body text-muted">No orders match these filters.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover align-middle mb-0">
+                        <thead class="cg-thead">
+                            <tr>
+                                <th>Source</th>
+                                <th class="text-end">Orders</th>
+                                <th class="text-end">Dispatched</th>
+                                <th class="text-end">Success %</th>
+                                <th class="text-end">RTO %</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var src in Model.Data.Sources)
+                            {
+                                <tr>
+                                    <td>@src.Source</td>
+                                    <td class="text-end">@src.Orders</td>
+                                    <td class="text-end">@src.Dispatched</td>
+                                    <td class="text-end">@ReportPageViewModel.Pct(src.DeliverySuccess)</td>
+                                    <td class="text-end">@ReportPageViewModel.Pct(src.Rto)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

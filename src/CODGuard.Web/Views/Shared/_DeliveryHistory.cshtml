@@ -1,0 +1,65 @@
+@model List<CODGuard.Web.ViewModels.Delivery.DeliveryAttemptViewModel>
+@using CODGuard.Core.Enums
+
+<div class="card shadow-sm mb-3">
+    <div class="card-header fw-semibold">Delivery history</div>
+    @if (Model.Count == 0)
+    {
+        <div class="card-body text-muted small">No delivery attempts yet.</div>
+    }
+    else
+    {
+        <ul class="list-group list-group-flush">
+            @foreach (var a in Model)
+            {
+                var css = a.Outcome switch
+                {
+                    DeliveryOutcome.Delivered => "text-bg-success",
+                    DeliveryOutcome.Refused => "text-bg-danger",
+                    _ => "text-bg-warning",
+                };
+                <li class="list-group-item">
+                    <div class="d-flex flex-wrap justify-content-between gap-2">
+                        <span><strong>#@a.AttemptNo</strong> <span class="badge @css">@a.Outcome</span> by @a.RiderName</span>
+                        <span class="small text-muted">@a.AttemptedAtLocal.ToString("dd MMM, h:mm tt")</span>
+                    </div>
+                    @if (!string.IsNullOrEmpty(a.Reason))
+                    {
+                        <div class="small mt-1">@a.Reason</div>
+                    }
+                    @if (a.Dispute is not null)
+                    {
+                        var dcss = a.Dispute.Response switch
+                        {
+                            DisputeResponse.CustomerDeniedRefusal => "text-danger fw-semibold",
+                            DisputeResponse.Pending => "text-muted",
+                            _ => "",
+                        };
+                        <div class="small mt-1 @dcss">
+                            Dispute: @a.Dispute.ResponseText
+                            @if (a.Dispute.RespondedAtLocal is not null)
+                            {
+                                <span class="text-muted">(@a.Dispute.RespondedAtLocal.Value.ToString("dd MMM, h:mm tt"))</span>
+                            }
+                            else if (a.Dispute.Response == DisputeResponse.Pending)
+                            {
+                                <span>(until @a.Dispute.ExpiresAtLocal.ToString("dd MMM, h:mm tt"))</span>
+                            }
+                        </div>
+                        @if (!string.IsNullOrEmpty(a.Dispute.CustomerComment))
+                        {
+                            <div class="small">Customer: "@a.Dispute.CustomerComment"</div>
+                        }
+                        @if (a.Dispute.CanSendLink)
+                        {
+                            <form asp-area="Admin" asp-controller="Dashboard" asp-action="SendDisputeLink" method="post" class="mt-1">
+                                <input type="hidden" name="disputeId" value="@a.Dispute.Id" />
+                                <button type="submit" class="btn btn-sm btn-success">Send dispute link</button>
+                            </form>
+                        }
+                    }
+                </li>
+            }
+        </ul>
+    }
+</div>

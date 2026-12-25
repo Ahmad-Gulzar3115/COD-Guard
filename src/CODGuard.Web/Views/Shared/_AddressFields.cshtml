@@ -1,0 +1,22 @@
+@model CODGuard.Web.ViewModels.Orders.DeliveryAddressViewModel
+@* Area + address line + landmark (R10). Shared by the admin order form and customer checkout. *@
+
+<div class="mb-3">
+    <label asp-for="AreaId" class="form-label"></label>
+    <select asp-for="AreaId" asp-items="Model.AreaOptions" class="form-select">
+        <option value="">Choose an area…</option>
+    </select>
+    <span asp-validation-for="AreaId" class="text-danger small"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="AddressLine" class="form-label"></label>
+    <input asp-for="AddressLine" class="form-control" placeholder="House 12, Street 4, Block C" autocomplete="street-address" />
+    <span asp-validation-for="AddressLine" class="text-danger small"></span>
+</div>
+
+<div class="mb-0">
+    <label asp-for="Landmark" class="form-label"></label>
+    <input asp-for="Landmark" class="form-control" placeholder="Near Jamia Masjid / opposite Bank Alfalah" />
+    <span asp-validation-for="Landmark" class="text-danger small"></span>
+</div>

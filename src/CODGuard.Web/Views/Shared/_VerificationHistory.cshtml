@@ -1,0 +1,34 @@
+@model List<CODGuard.Web.ViewModels.Verification.VerificationAttemptViewModel>
+@using CODGuard.Core.Enums
+
+<div class="card shadow-sm mb-3">
+    <div class="card-header fw-semibold">Verification history</div>
+    @if (Model.Count == 0)
+    {
+        <div class="card-body text-muted small">No calls logged yet.</div>
+    }
+    else
+    {
+        <ul class="list-group list-group-flush">
+            @foreach (var a in Model)
+            {
+                var css = a.Outcome switch
+                {
+                    VerificationOutcome.Confirmed => "text-bg-success",
+                    VerificationOutcome.Cancelled => "text-bg-danger",
+                    _ => "text-bg-warning",
+                };
+                <li class="list-group-item">
+                    <div class="d-flex flex-wrap justify-content-between gap-2">
+                        <span><strong>#@a.AttemptNo</strong> <span class="badge @css">@a.Outcome</span> by @a.AgentName</span>
+                        <span class="small text-muted">@a.AttemptedAtLocal.ToString("dd MMM, h:mm tt")</span>
+                    </div>
+                    @if (!string.IsNullOrEmpty(a.Notes))
+                    {
+                        <div class="small mt-1">@a.Notes</div>
+                    }
+                </li>
+            }
+        </ul>
+    }
+</div>

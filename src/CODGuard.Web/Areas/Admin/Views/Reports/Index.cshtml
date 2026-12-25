@@ -1,0 +1,114 @@
+@model ReportPageViewModel
+@{
+    ViewData["Title"] = "Reports: analytics";
+    var s = Model.Data.Summary;
+}
+
+<partial name="_ReportHeader" model="Model" />
+
+<div class="row g-3 mb-3">
+    <div class="col-6 col-lg-4"><partial name="_StatTile" model='new StatTileViewModel("Orders", s.Orders.ToString("N0"), "bi-receipt", Note: s.Dispatched + " dispatched")' /></div>
+    <div class="col-6 col-lg-4"><partial name="_StatTile" model='new StatTileViewModel("Confirmation rate", ReportPageViewModel.Pct(s.ConfirmationRate), "bi-telephone", "info", s.Confirmed + " of " + s.Verified + " verified")' /></div>
+    <div class="col-6 col-lg-4"><partial name="_StatTile" model='new StatTileViewModel("Delivery success", ReportPageViewModel.Pct(s.DeliverySuccess), "bi-check2-circle", ReportPageViewModel.PctTone(s.DeliverySuccess, true), s.Delivered + " of " + s.Dispatched + " dispatched", ColourValue: true)' /></div>
+    <div class="col-6 col-lg-4"><partial name="_StatTile" model='new StatTileViewModel("Returned (RTO)", ReportPageViewModel.Pct(s.Rto), "bi-arrow-return-left", ReportPageViewModel.PctTone(s.Rto, false), s.Returned + " returned", ColourValue: true)' /></div>
+    <div class="col-12 col-lg-8"><partial name="_StatTile" model='new StatTileViewModel("Estimated savings", "Rs " + s.EstimatedSavings.ToString("N0"), "bi-piggy-bank", "good", s.CancelledBeforeDispatch + " cancelled before dispatch × Rs " + s.RoundTripCourierCost.ToString("N0"), Highlight: true)' /></div>
+</div>
+
+@if (s.InTransit > 0)
+{
+    <p class="small text-muted">@s.InTransit parcel@(s.InTransit == 1 ? " is" : "s are") still with riders; they count as dispatched, so success % and RTO % will rise as they finish.</p>
+}
+
+@if (s.Orders == 0)
+{
+    <div class="alert alert-info">No orders match these filters.</div>
+}
+else
+{
+    <div class="row g-3">
+        <div class="col-12 col-xl-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header fw-semibold">Delivery success % vs RTO % by order day</div>
+                <div class="card-body"><div style="position:relative;height:260px"><canvas id="chartTrend" aria-label="Success and RTO percentage by day" role="img"></canvas></div></div>
+            </div>
+        </div>
+        <div class="col-12 col-xl-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header fw-semibold">RTO % by area</div>
+                <div class="card-body"><div style="position:relative;height:260px"><canvas id="chartAreas" aria-label="RTO percentage by area" role="img"></canvas></div></div>
+            </div>
+        </div>
+        <div class="col-12 col-xl-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header fw-semibold">Disputed refusal rate by rider</div>
+                <div class="card-body"><div style="position:relative;height:260px"><canvas id="chartRiders" aria-label="Disputed refusal rate by rider" role="img"></canvas></div></div>
+            </div>
+        </div>
+        <div class="col-12 col-xl-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header fw-semibold">Orders by source</div>
+                <div class="card-body"><div style="position:relative;height:260px"><canvas id="chartSources" aria-label="Orders by source" role="img"></canvas></div></div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    @if (s.Orders > 0)
+    {
+        <script src="~/lib/chart.js/chart.umd.js"></script>
+        <script id="reportData" type="application/json">@Html.Raw(Model.ChartJson())</script>
+        <script>
+            (function () {
+                const d = JSON.parse(document.getElementById('reportData').textContent);
+                const pct = v => v + '%';
+                let charts = [];
+
+                // Colours come from the theme variables in site.css, so the charts match light and dark mode.
+                function draw() {
+                    charts.forEach(c => c.destroy());
+                    const css = getComputedStyle(document.documentElement);
+                    const v = name => css.getPropertyValue(name).trim();
+                    const good = v('--cg-chart-good'), bad = v('--cg-chart-bad'), watch = v('--cg-chart-watch'), accent = v('--cg-chart-main');
+                    Chart.defaults.color = v('--bs-secondary-color');
+                    Chart.defaults.borderColor = v('--cg-line');
+                    Chart.defaults.font.family = v('--bs-body-font-family');
+
+                    const line = (label, data, colour, extra) =>
+                        ({ label, data, borderColor: colour, backgroundColor: colour, borderWidth: 2, spanGaps: true, tension: 0.2, ...extra });
+                    const bars = (label, data, colour) =>
+                        ({ label, data, backgroundColor: colour, borderRadius: 4, maxBarThickness: 36 });
+                    const make = (id, type, labels, datasets, scales, more) => new Chart(document.getElementById(id), {
+                        type,
+                        data: { labels, datasets },
+                        options: {
+                            responsive: true, maintainAspectRatio: false, scales,
+                            animation: matchMedia('(prefers-reduced-motion: reduce)').matches ? false : undefined,
+                            plugins: { legend: { display: datasets.length > 1, labels: { usePointStyle: true, boxWidth: 8, boxHeight: 8 } } }, ...more
+                        }
+                    });
+                    const noGrid = { grid: { display: false } };
+                    const percent = { min: 0, max: 100, ticks: { callback: pct } };
+
+                    charts = [
+                        // RTO is dashed with triangles, so the two lines differ without relying on red and green.
+                        make('chartTrend', 'line', d.trend.labels, [
+                            line('Delivery success %', d.trend.success, good, { pointStyle: 'circle' }),
+                            line('RTO %', d.trend.rto, bad, { pointStyle: 'triangle', borderDash: [6, 4] })
+                        ], { x: noGrid, y: percent }),
+                        make('chartAreas', 'bar', d.areas.labels, [bars('RTO %', d.areas.rto, bad)], { x: percent, y: noGrid }, { indexAxis: 'y' }),
+                        make('chartRiders', 'bar', d.riders.labels, [bars('Disputed refusals %', d.riders.disputed, watch)], { x: noGrid, y: percent }),
+                        make('chartSources', 'bar', d.sources.labels, [bars('Orders', d.sources.orders, accent)],
+                            { x: noGrid, y: { beginAtZero: true, ticks: { precision: 0 } } })
+                    ];
+                }
+
+                // Wait for the font first: labels measured in a fallback font get cut off.
+                document.fonts.load('12px Inter').finally(() => {
+                    draw();
+                    document.addEventListener('themechange', draw);
+                });
+            })();
+        </script>
+    }
+}

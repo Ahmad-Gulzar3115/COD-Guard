@@ -1,0 +1,56 @@
+@model ReportPageViewModel
+@{
+    ViewData["Title"] = "Reports: riders";
+}
+
+<partial name="_ReportHeader" model="Model" />
+
+<div class="card shadow-sm">
+    <div class="card-header fw-semibold">Rider performance</div>
+    @if (Model.Data.Riders.Count == 0)
+    {
+        <div class="card-body text-muted">No rider activity matches these filters.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0">
+                <thead class="cg-thead">
+                    <tr>
+                        <th>Rider</th>
+                        <th class="text-end">Dispatched</th>
+                        <th class="text-end">Delivered</th>
+                        <th class="text-end">Returned</th>
+                        <th class="text-end">Success %</th>
+                        <th class="text-end">RTO %</th>
+                        <th class="text-end">Refusals</th>
+                        <th class="text-end">Disputed</th>
+                        <th class="text-end" title="Denied disputes ÷ refused attempts">Disputed %</th>
+                        <th class="text-end" title="1 − disputed ÷ refusals (R12)">Reliability</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model.Data.Riders)
+                    {
+                        <tr>
+                            <td>@r.RiderName</td>
+                            <td class="text-end">@r.Dispatched</td>
+                            <td class="text-end">@r.Delivered</td>
+                            <td class="text-end">@r.Returned</td>
+                            <td class="text-end @ReportPageViewModel.PctCss(r.DeliverySuccess, true)">@ReportPageViewModel.Pct(r.DeliverySuccess)</td>
+                            <td class="text-end @ReportPageViewModel.PctCss(r.Rto, false)">@ReportPageViewModel.Pct(r.Rto)</td>
+                            <td class="text-end">@r.Refusals</td>
+                            <td class="text-end">@r.Denied</td>
+                            <td class="text-end @ReportPageViewModel.PctCss(r.DisputedRefusalRate, false)">@ReportPageViewModel.Pct(r.DisputedRefusalRate)</td>
+                            <td class="text-end @ReportPageViewModel.PctCss(r.Reliability, true)">@ReportPageViewModel.Pct(r.Reliability)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer small text-muted">
+            Parcels are counted for the rider currently assigned; refusals for the rider who marked them.
+            Success % and RTO % use dispatched parcels as the base.
+        </div>
+    }
+</div>

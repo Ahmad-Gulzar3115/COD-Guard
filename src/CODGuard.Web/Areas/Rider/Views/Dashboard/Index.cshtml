@@ -1,0 +1,19 @@
+﻿@model RiderDashboardViewModel
+@{
+    ViewData["Title"] = "Rider dashboard";
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-0">Rider dashboard</h1>
+        <div class="text-muted small">Signed in as @Model.RiderName</div>
+    </div>
+    <a asp-controller="Deliveries" asp-action="Index" class="btn btn-primary">Open my deliveries</a>
+</div>
+
+<div class="row g-3">
+    <div class="col-6 col-xl-3"><partial name="_StatTile" model='new CODGuard.Web.ViewModels.StatTileViewModel("To deliver", Model.ToDeliver.ToString(), "bi-truck", Highlight: true)' /></div>
+    <div class="col-6 col-xl-3"><partial name="_StatTile" model='new CODGuard.Web.ViewModels.StatTileViewModel("Delivered today", Model.DeliveredToday.ToString(), "bi-check2-circle", "good")' /></div>
+    <div class="col-6 col-xl-3"><partial name="_StatTile" model='new CODGuard.Web.ViewModels.StatTileViewModel("Refused today", Model.RefusedToday.ToString(), "bi-x-circle", "bad")' /></div>
+    <div class="col-6 col-xl-3"><partial name="_StatTile" model='new CODGuard.Web.ViewModels.StatTileViewModel("Cash collected today", "Rs " + Model.CashCollectedToday.ToString("N0"), "bi-cash-stack", "info")' /></div>
+</div>

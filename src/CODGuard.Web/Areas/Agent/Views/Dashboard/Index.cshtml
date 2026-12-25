@@ -1,0 +1,18 @@
+﻿@model AgentDashboardViewModel
+@{
+    ViewData["Title"] = "Agent dashboard";
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-0">Agent dashboard</h1>
+        <div class="text-muted small">Signed in as @Model.AgentName</div>
+    </div>
+    <a asp-controller="Verifications" asp-action="Index" class="btn btn-primary">Open my verifications</a>
+</div>
+
+<div class="row g-3">
+    <div class="col-12 col-md-4"><partial name="_StatTile" model='new CODGuard.Web.ViewModels.StatTileViewModel("Orders waiting for a call", Model.PendingToCall.ToString(), "bi-telephone", Highlight: true)' /></div>
+    <div class="col-6 col-md-4"><partial name="_StatTile" model='new CODGuard.Web.ViewModels.StatTileViewModel("Confirmed today", Model.ConfirmedToday.ToString(), "bi-check2-circle", "good")' /></div>
+    <div class="col-6 col-md-4"><partial name="_StatTile" model='new CODGuard.Web.ViewModels.StatTileViewModel("Cancelled today", Model.CancelledToday.ToString(), "bi-x-circle", "bad")' /></div>
+</div>
